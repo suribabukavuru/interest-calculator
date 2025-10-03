@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RupeeSmart Interest Calculator</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f7fbff;
+    color: #253858;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 500px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(44,116,203,0.10);
+    padding: 32px 20px 20px 20px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  .header-icon {
+    background: linear-gradient(135deg, #37c6fd 0%, #3898f7 100%);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    margin: 0 0 5px 0;
+    font-weight: bold;
+    font-size: 2rem;
+    color: #253858;
+    letter-spacing: 0.02em;
+  }
+  .lang-select {
+    float: right;
+    margin-top: -10px;
+    margin-bottom: 8px;
+  }
+  .lang-select select {
+    font-size: 1rem;
+    background: #e8f3ff;
+    color: #2678cd;
+    border-radius: 6px;
+    padding: 5px 11px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  label {
+    display: block;
+    font-size: 1.07rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    margin-top: 14px;
+  }
+  input[type="number"], select.duration-unit {
+    width: 100%;
+    font-size: 1.08rem;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1.4px solid #bae3ff;
+    background: #f6fbff;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    transition: border 0.2s;
+  }
+  input[type="number"]:focus {
+    border: 1.7px solid #3898f7;
+    outline: none;
+  }
+  .rate-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .rate-buttons button {
+    flex: 1 1 22%;
+    padding: 8px 0;
+    background: #eff6fb;
+    color: #1ba800;
+    border: 2px solid #b8efd0;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border 0.15s, color 0.15s; 
+  }
+  .rate-buttons button.selected {
+    background: #0d5d00;  /* darker green */
+    border-color: #0d5d00;
+    color: #b7f2a8;
+  }
+  .custom-rate {
+    margin-bottom: 20px;
+  }
+  .custom-rate input[type="number"] {
+    width: 100%;
+  }
+  .duration-row {
+    display: flex;
+    gap: 10px;
+  }
+  .duration-row input[type="number"] {
+    flex: 2;
+    margin-bottom: 0;
+  }
+  .duration-unit {
+    flex: 1;
+    font-size: 1.06rem;
+    margin-bottom: 0;
+    margin-top: 0px;
+    height: 38px;
+    background: #eff6fb;
+    color: #1ba800;
+    border-radius: 6px;
+    padding-left: 9px;
+    font-weight: 600;
+    border: 2px solid #d6f9e8;
+  }
+  button.calculate {
+    width: 100%;
+    background: linear-gradient(90deg, #37c6fd 0%, #37e5b6 100%);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 1.17rem;
+    font-weight: 600;
+    padding: 14px 0;
+    cursor: pointer;
+    margin: 20px 0 0 0;
+    box-shadow: 0 1.5px 5px rgba(44,116,203,0.08);
+    transition: background 0.3s;
+  }
+  button.calculate:hover {
+    background: linear-gradient(90deg, #2596e0 0%, #1bcd90 100%);
+  }
+  button.reset {
+    width: 100%;
+    padding: 9px 0;
+    background: #e8f3ff;
+    color: #2678cd;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+  .error {
+    color: #ff5252;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-align: center;
+    min-height: 22px;
+  }
+  .results {
+    display: flex;
+    gap: 14px;
+    margin: 30px 0 6px 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .card {
+    background: #f6fbff;
+    border-radius: 14px;
+    box-shadow: 0 2px 9px rgba(4,140,252,0.07);
+    padding: 17px 17px 13px 17px;
+    min-width: 140px;
+    text-align: center;
+    flex-grow: 1;
+    margin-bottom: 10px;
+    border-top: 4px solid #37c6fd;
+  }
+  .card-title {
+    font-size: 1.04rem;
+    font-weight: 600;
+    color: #2c699d;
+    margin-bottom: 5px;
+  }
+  .card-amount {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .principal { color: #1761a0; }
+  .interest { color: #ff8200; }
+  .repay { color: #00ab55; }
+  @media (max-width: 600px) {
+    .container { padding: 10px 3px; }
+    .results { gap: 9px; }
+    .card { padding: 10px 4px; min-width: 100px; }
+    .header-title { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="lang-select">
+      <select id="language">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="te">తెలుగు</option>
+      </select>
+    </div>
+    <div class="header">
+      <div class="header-icon">
+        <img src="https://img.icons8.com/ios-filled/36/ffffff/graph-report.png" style="vertical-align:middle;filter:saturate(2);width:28px;">
+      </div>
+      <div class="header-title" id="calculationResults"></div>
+    </div>
+
+    <form id="form">
+      <label for="principal" id="principalInputLabel"></label>
+      <input type="number" id="principal" min="1" placeholder="" />
+
+      <label id="rateLabel"></label>
+      <div class="rate-buttons">
+        <button type="button" data-rate="1">₹1</button>
+        <button type="button" data-rate="1.5">₹1.5</button>
+        <button type="button" data-rate="2">₹2</button>
+        <button type="button" data-rate="2.5">₹2.5</button>
+        <button type="button" data-rate="3">₹3</button>
+        <button type="button" data-rate="4">₹4</button>
+        <button type="button" data-rate="5">₹5</button>
+      </div>
+
+      <div class="custom-rate">
+        <input type="number" id="customRate" step="0.1" min="0" placeholder="" />
+      </div>
+
+      <label id="durationLabel"></label>
+      <div class="duration-row">
+        <input type="number" id="durationValue" min="1" placeholder="" />
+        <select class="duration-unit" id="durationUnit">
+          <option value="months"></option>
+          <option value="years"></option>
+        </select>
+      </div>
+
+      <button type="button" class="calculate" id="calculateBtn"></button>
+      <button type="button" class="reset" id="resetBtn"></button>
+      <div class="error" id="error"></div>
+    </form>
+
+    <div class="results" id="results" style="display:none;">
+      <div class="card">
+        <div class="card-title" id="principalLabel"></div>
+        <div class="card-amount principal" id="showPrincipal"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="interestLabel"></div>
+        <div class="card-amount interest" id="showInterest"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="repayLabel"></div>
+        <div class="card-amount repay" id="showRepayment"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const translations = {
+      en: {
+        calculationResults: "Calculation Results",
+        principalLabel: "Principal Amount",
+        interestLabel: "Total Interest",
+        repayLabel: "Total Repayment",
+        principalInputLabel: "Enter amount in ₹",
+        rateLabel: "Interest Rate (per ₹100 per month)",
+        customRatePlaceholder: "Enter custom rate",
+        durationLabel: "Duration",
+        durationPlaceholder: "Duration",
+        durationMonths: "Months",
+        durationYears: "Years",
+        calculate: "Calculate Interest",
+        reset: "Reset",
+        principalError: "Please enter a valid principal amount (₹).",
+        rateError: "Please select or enter a valid interest rate.",
+        durationError: "Please enter a valid duration."
+      },
+      hi: {
+        calculationResults: "गणना परिणाम",
+        principalLabel: "मूलधन राशि",
+        interestLabel: "कुल ब्याज",
+        repayLabel: "कुल पुनर्भुगतान",
+        principalInputLabel: "₹ में राशि दर्ज करें",
+        rateLabel: "ब्याज दर (प्रति ₹100 प्रति माह)",
+        customRatePlaceholder: "कस्टम दर दर्ज करें",
+        durationLabel: "अवधि",
+        durationPlaceholder: "अवधि",
+        durationMonths: "महीने",
+        durationYears: "साल",
+        calculate: "ब्याज की गणना करें",
+        reset: "रीसेट",
+        principalError: "कृपया सही मूलधन राशि (₹) दर्ज करें।",
+        rateError: "कृपया सही ब्याज दर चुनें या दर्ज करें।",
+        durationError: "कृपया मान्य अवधि दर्ज करें।"
+      },
+      te: {
+        calculationResults: "లెక్కించు ఫలితాలు",
+        principalLabel: "మూలధన మొత్తం",
+        interestLabel: "మొత్తం వడ్డీ",
+        repayLabel: "మొత్తం చెల్లింపు",
+        principalInputLabel: "రూపాయల్లో మొత్తాన్ని నమోదు చేయండి",
+        rateLabel: "వడ్డీ రేటు (ప్రతి ₹100కి నెలకి)",
+        customRatePlaceholder: "అనుకూల రేటు నమోదు చేయండి",
+        durationLabel: " వ్యవధి",
+        durationPlaceholder: "వ్యవధి",
+        durationMonths: "నెలలు",
+        durationYears: "సంవత్సరాలు",
+        calculate: "వడ్డీ లెక్కించు",
+        reset: "రీసెట్",
+        principalError: "దయచేసి సరైన మొత్తాన్ని (₹) నమోదు చేయండి.",
+        rateError: "దయచేసి సరైన వడ్డీ రేటును ఎంచుకోండి లేదా నమోదు చేయండి.",
+        durationError: "దయచేసి సరైన వ్యవధిని నమోదు చేయండి."
+      }
+    };
+
+    let currentLang = "en";
+    const langSelect = document.getElementById('language');
+    const calculationResults = document.getElementById('calculationResults');
+    const principalLabel = document.getElementById('principalLabel');
+    const interestLabel = document.getElementById('interestLabel');
+    const repayLabel = document.getElementById('repayLabel');
+    const showPrincipal = document.getElementById('showPrincipal');
+    const showInterest = document.getElementById('showInterest');
+    const showRepayment = document.getElementById('showRepayment');
+    const resultsDiv = document.getElementById('results');
+    const principalInputLabel = document.getElementById('principalInputLabel');
+    const rateLabel = document.getElementById('rateLabel');
+    const customRateInput = document.getElementById('customRate');
+    const durationLabel = document.getElementById('durationLabel');
+    const durationValueInput = document.getElementById('durationValue');
+    const durationUnit = document.getElementById('durationUnit');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const errorDiv = document.getElementById('error');
+    const principalInput = document.getElementById('principal');
+    const rateButtons = document.querySelectorAll('.rate-buttons button');
+    const form = document.getElementById("form");
+
+    function loadLang() {
+      const t = translations[currentLang];
+      calculationResults.textContent = t.calculationResults;
+      principalLabel.textContent = t.principalLabel;
+      interestLabel.textContent = t.interestLabel;
+      repayLabel.textContent = t.repayLabel;
+      principalInputLabel.textContent = t.principalInputLabel;
+      rateLabel.textContent = t.rateLabel;
+      customRateInput.placeholder = t.customRatePlaceholder;
+      durationLabel.textContent = t.durationLabel;
+      durationValueInput.placeholder = t.durationPlaceholder;
+      durationUnit.options[0].text = t.durationMonths;
+      durationUnit.options[1].text = t.durationYears;
+      calculateBtn.textContent = t.calculate;
+      resetBtn.textContent = t.reset;
+      errorDiv.textContent = "";
+      clearSelections();
+      hideResults();
+    }
+
+    langSelect.addEventListener('change', () => {
+      currentLang = langSelect.value;
+      loadLang();
+    });
+
+    function clearSelections() {
+      rateButtons.forEach(btn => btn.classList.remove('selected'));
+      customRateInput.value = '';
+      selectedRate = null;
+      errorDiv.textContent = '';
+      hideResults();
+    }
+
+    function hideResults() {
+      resultsDiv.style.display = 'none';
+      showPrincipal.textContent = '';
+      showInterest.textContent = '';
+      showRepayment.textContent = '';
+    }
+
+    rateButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        rateButtons.forEach(btn => btn.classList.remove('selected'));
+        button.classList.add('selected');
+        customRateInput.value = '';
+        selectedRate = parseFloat(button.dataset.rate);
+        errorDiv.textContent = '';
+        hideResults();
+      });
+    });
+
+    customRateInput.addEventListener('input', () => {
+      rateButtons.forEach(btn => btn.classList.remove('selected'));
+      const val = parseFloat(customRateInput.value);
+      if (!isNaN(val) && val >= 0) {
+        selectedRate = val;
+      } else {
+        selectedRate = null;
+      }
+      errorDiv.textContent = '';
+      hideResults();
+    });
+
+    calculateBtn.addEventListener('click', () => {
+      errorDiv.textContent = '';
+      hideResults();
+      const t = translations[currentLang];
+      const principal = parseFloat(principalInput.value);
+      const rate = selectedRate;
+      const durationRaw = parseInt(durationValueInput.value);
+      const unit = durationUnit.value;
+      if (isNaN(principal) || principal <= 0) {
+        errorDiv.textContent = t.principalError;
+        return;
+      }
+      if (rate === null || isNaN(rate) || rate < 0) {
+        errorDiv.textContent = t.rateError;
+        return;
+      }
+      if (isNaN(durationRaw) || durationRaw < 1) {
+        errorDiv.textContent = t.durationError;
+        return;
+      }
+      let months = durationRaw;
+      if (unit === 'years') months = durationRaw * 12;
+      const interest = (principal / 100) * rate * months;
+      const repayment = principal + interest;
+      function formatMoney(num) {
+        return '₹' + num.toLocaleString('en-IN', {maximumFractionDigits: 0});
+      }
+      showPrincipal.textContent = formatMoney(principal);
+      showInterest.textContent = formatMoney(Math.round(interest));
+      showRepayment.textContent = formatMoney(Math.round(repayment));
+      resultsDiv.style.display = 'flex';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      principalInput.value = '';
+      clearSelections();
+      durationValueInput.value = '';
+      durationUnit.value = 'months';
+      errorDiv.textContent = '';
+      hideResults();
+    });
+
+    // Initialize
+    let selectedRate = null;
+    loadLang();
+    form.addEventListener('submit', e => e.preventDefault());
+  </script>
+</body>
+</html>
